@@ -1,0 +1,32 @@
+{
+  // ==========================================================================
+  // 为什么关掉内置的 JS/TS 语法校验
+  // ==========================================================================
+  // 本仓库唯一的 JS 文件是 assets/jsx/export_batch.jsx —— 它是 **ExtendScript**
+  // （Photoshop 的脚本引擎，ECMAScript 3），不是 React JSX。
+  // 文件里的 `#target photoshop` 是 ExtendScript 的**预处理器指令**，
+  // 而 VS Code 的 TS/JS 语言服务会按 JSX 语法去解析 .jsx，
+  // 于是在那一行报「应为 ";"。ts(1005)」—— 这是**误报**：
+  // 该脚本在 Photoshop 里运行正常（三种调用方式都实测过）。
+  //
+  // 关掉它的原因不是"嫌吵"，而是：一条常驻的假错误会让**真的**错误被淹没
+  // （本项目已经因为"看起来像 bug 其实不是"浪费过好几轮排查时间）。
+  //
+  // 影响范围：只影响编辑器里的语法/类型提示；**语法高亮、括号配对着色、
+  // 折叠、查找都照常**（那些由 TextMate 语法提供，与校验无关）。
+  // 本仓库没有其它 JS/TS 代码，所以不会掩盖别处的问题。
+  //
+  // 相关自检：tools/jsx_es3_test.py 会用 Windows 自带的 JScript 5.8（同属 ES3）
+  // 真实执行脚本里的 JS 逻辑 —— 那才是这个文件真正的"校验"。
+  "javascript.validate.enable": false,
+  "typescript.validate.enable": false,
+
+  // .jsx 仍按 javascriptreact 关联以保留语法高亮（校验已在上面的开关里关掉）。
+  "files.associations": {
+    "*.jsx": "javascriptreact"
+  },
+
+  // 其余为纯 Python 项目，保持默认即可（下面两项只是显式化，便于后来人查看）。
+  "files.trimTrailingWhitespace": false,
+  "files.insertFinalNewline": true
+}
